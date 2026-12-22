@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  var API_BASE = "http://127.0.0.1:8000/api";
+  var API_BASE = "https://edupath-lnhe.onrender.com/api";
 
   async function request(path, options) {
     var config = Object.assign(
