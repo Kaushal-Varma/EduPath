@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import html
+import json
 import math
 import os
 import smtplib
 import sqlite3
+import urllib.error
+import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from email.message import EmailMessage
@@ -690,6 +693,12 @@ def get_high_risk_students():
     }
 
 
+def get_resend_api_key() -> str:
+    """Return trimmed RESEND_API_KEY from environment if configured."""
+    load_dotenv(BACKEND_DIR / ".env", override=False)
+    return (os.getenv("RESEND_API_KEY") or "").strip()
+
+
 def get_smtp_credentials() -> tuple[str, str]:
     """Load and validate Gmail SMTP credentials from /BackEnd/.env."""
     load_dotenv(BACKEND_DIR / ".env", override=True)
@@ -713,9 +722,7 @@ def send_alert_email(
     failed_units: int = 0,
     tuition_ok: bool = True,
 ) -> str:
-    """Send an HTML + plain-text early-warning alert email via Gmail SMTP SSL (port 465)."""
-    smtp_email, smtp_password = get_smtp_credentials()
-
+    """Send an HTML + plain-text early-warning alert email via Resend HTTP API (or Gmail SMTP fallback)."""
     steps = ["Schedule a supportive 1-on-1 academic advisor check-in this week"]
     if failed_units > 0:
         steps.append(
@@ -772,6 +779,45 @@ def send_alert_email(
       </div>
     </div>
     """
+
+    resend_key = get_resend_api_key()
+    if resend_key:
+        payload_bytes = json.dumps(
+            {
+                "from": "EduPath <onboarding@resend.dev>",
+                "to": [to_email],
+                "subject": subject,
+                "html": email_html,
+                "text": plain_text,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=payload_bytes,
+            headers={
+                "Authorization": f"Bearer {resend_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "EduPath-Backend/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                resp.read()
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            raise HTTPException(
+                status_code=502,
+                detail=f"Resend API error ({exc.code}) while sending email to {to_email}: {err_body}",
+            ) from exc
+        except (urllib.error.URLError, OSError) as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Resend network error while sending email to {to_email}: {exc}",
+            ) from exc
+        return "onboarding@resend.dev"
+
+    smtp_email, smtp_password = get_smtp_credentials()
 
     msg = EmailMessage()
     msg["From"] = f"EduPath Alerts <{smtp_email}>"
@@ -850,8 +896,9 @@ def trigger_high_risk_alert(payload: AlertTriggerRequest):
 @app.post("/api/alerts/trigger-bulk-high-risk", status_code=201)
 def trigger_bulk_high_risk_alerts():
     """Send real Gmail SMTP alert emails to all >70% risk students with a linked email in edupath.db."""
-    # Validate SMTP configuration upfront before querying/looping
-    get_smtp_credentials()
+    # Validate email delivery configuration upfront before querying/looping
+    if not get_resend_api_key():
+        get_smtp_credentials()
 
     conn = get_db_connection()
     try:
