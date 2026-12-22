@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive What-If Risk Simulator — Edupath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0056D2',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0040A1',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002C72',
+        'surface': '#FFFFFF',
+        'surface-secondary': '#F5F7F8',
+        'surface-hover': '#F0F3F5',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#636363',
+        'outline': '#E1E4E8',
+        'outline-strong': '#C8C6C5',
+        'risk-high': '#D93025',
+        'risk-high-container': '#FCE8E6',
+        'on-risk-high-container': '#93000A',
+        'risk-medium': '#E37400',
+        'risk-medium-container': '#FEF3C7',
+        'on-risk-medium-container': '#92400E',
+        'risk-low': '#0D9488',
+        'risk-low-container': '#CCFBF1',
+        'on-risk-low-container': '#0F766E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Source Sans 3"', 'sans-serif'],
+        'headline': ['"Source Sans 3"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'chart-update': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'chart-update': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'chart-update': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sticky Top Navbar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <a href="../admin_overview_dashboard/code.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+          </div>
+          <span class="font-headline text-title-lg text-primary tracking-tight" data-design-text-token="title-lg">Edupath</span>
+        </a>
+
+        <div class="hidden md:flex flex-1 max-w-sm items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-surface-secondary border border-outline focus-within:border-primary focus-within:bg-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-on-surface-muted text-[18px]" aria-hidden="true">search</span>
+          <input id="global-search" type="search" aria-label="Search student ID, course, or SHAP driver" placeholder="Search student ID, course, or SHAP driver..." class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-0">
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-md lg:gap-gutter-lg overflow-x-auto">
+          <a href="../admin_overview_dashboard/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Overview</a>
+          <a href="../teacher_early_warning_triage/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Triage</a>
+          <a href="../student_risk_profile_intervention_gate/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Profile</a>
+          <a href="../interactive_what_if_risk_simulator/code.html" aria-current="page" class="py-5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Simulator</a>
+          <a href="../model_data_feedback_loop/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Model &amp; Data</a>
+          <a href="../model_data_feedback_loop/code.html#feedback-loop" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Feedback Loop</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Simulator Workspace -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <div id="sim-error" hidden class="p-gutter-md rounded border border-risk-high bg-risk-high-container text-on-risk-high-container font-label text-label-md"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Interactive What-If Risk Simulator</h1>
+          <p id="sim-subtitle" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Loading student baseline for live XGBoost counterfactual simulation...
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <form id="sim-student-form" class="flex items-center gap-gutter-sm">
+            <label for="sim-student-id" class="font-label text-label-md text-on-surface-muted">Student ID:</label>
+            <input id="sim-student-id" type="text" placeholder="EDU-0001" class="w-32 rounded-sm border border-outline-strong bg-surface px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-primary">
+            <button type="submit" class="px-gutter-md py-gutter-xs rounded-sm border border-outline-strong bg-surface text-on-surface font-label text-label-md hover:bg-surface-hover transition-colors duration-state-change">Load</button>
+          </form>
+          <a id="sim-profile-link" href="../student_risk_profile_intervention_gate/code.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm border border-outline-strong bg-surface text-on-surface font-label text-label-md hover:bg-surface-hover transition-colors duration-state-change">
+            <span>View Profile</span>
+          </a>
+          <button id="sim-reset-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm border border-primary bg-surface text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-lg">Reset to Baseline</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Coursera Interactive Assignment 2-Card Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- Left Card: Sliders & Toggles -->
+        <section class="bg-surface border border-outline rounded p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <header class="pb-gutter-md border-b border-outline">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Intervention Parameters (After First Semester)</h2>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Adjust 1st-semester academic and tuition signals to recompute engineered features and preview live risk.</p>
+          </header>
+
+          <div class="flex flex-col gap-gutter-lg">
+            <!-- Slider 1: 1st Semester Units Approved -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="sim-units" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">1st Semester Units Approved</label>
+                <span id="val-units" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">--</span>
+              </div>
+              <input id="sim-units" type="range" min="0" max="6" step="1" value="0" class="w-full accent-primary cursor-pointer">
+              <div class="flex justify-between font-body text-body-md text-on-surface-muted tabular-nums">
+                <span id="cap-units-min">0 units</span>
+                <span id="cap-units-max">6 units</span>
+              </div>
+            </div>
+
+            <!-- Slider 2: 1st Semester Units Evaluated -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="sim-evals" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">1st Semester Units Evaluated</label>
+                <span id="val-evals" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">--</span>
+              </div>
+              <input id="sim-evals" type="range" min="0" max="12" step="1" value="0" class="w-full accent-primary cursor-pointer">
+              <div class="flex justify-between font-body text-body-md text-on-surface-muted tabular-nums">
+                <span id="cap-evals-min">0 evaluations</span>
+                <span id="cap-evals-max">12 evaluations</span>
+              </div>
+            </div>
+
+            <!-- Slider 3: 1st Semester Units Skipped -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="sim-skipped" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">1st Semester Units Skipped (No Eval)</label>
+                <span id="val-skipped" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">--</span>
+              </div>
+              <input id="sim-skipped" type="range" min="0" max="6" step="1" value="0" class="w-full accent-primary cursor-pointer">
+              <div class="flex justify-between font-body text-body-md text-on-surface-muted tabular-nums">
+                <span>0 units</span>
+                <span id="cap-skipped-max">6 units</span>
+              </div>
+            </div>
+
+            <!-- Toggle: Tuition Status -->
+            <div class="flex items-center justify-between p-gutter-md rounded bg-surface-secondary border border-outline">
+              <div>
+                <label for="sim-tuition" class="font-label text-label-lg text-on-surface block" data-design-text-token="label-lg">Tuition Status (Up to Date)</label>
+                <span id="cap-tuition-base" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Baseline: --</span>
+              </div>
+              <input id="sim-tuition" type="checkbox" class="w-5 h-5 rounded-sm border-outline-strong text-primary focus:ring-primary cursor-pointer">
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Card: Live Side-by-Side Comparison -->
+        <section class="bg-surface border border-outline rounded p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-outline">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Simulated Risk Outcome</h2>
+              <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Live <code class="font-mono text-mono-sm">predict_proba()</code> counterfactual comparison (After First Semester).</p>
+            </div>
+            <span id="delta-badge" class="px-gutter-md py-gutter-xs rounded-full bg-surface-secondary text-on-surface-muted font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">
+              --
+            </span>
+          </header>
+
+          <!-- Side-by-Side Vertical Bar Comparison -->
+          <div class="grid grid-cols-2 gap-gutter-xl items-end h-64 px-gutter-lg border-b border-outline pb-gutter-md my-auto">
+            <!-- Current Risk % -->
+            <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+              <span id="curr-risk-text" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">--%</span>
+              <div id="curr-risk-bar" class="w-24 bg-outline-strong rounded-t-sm transition-all duration-chart-update ease-chart-update" style="height: 20px;"></div>
+              <div class="text-center">
+                <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Current Risk %</p>
+                <p id="curr-tier-text" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">--</p>
+              </div>
+            </div>
+
+            <!-- Simulated Risk % -->
+            <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+              <span id="sim-risk-text" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">--%</span>
+              <div id="sim-risk-bar" class="w-24 bg-primary rounded-t-sm transition-all duration-chart-update ease-chart-update" style="height: 20px;"></div>
+              <div class="text-center">
+                <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Simulated Risk %</p>
+                <p id="sim-tier-text" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">--</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recomputed Semester-1 Engineered Signals Preview -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-mono text-mono-sm text-on-surface-muted block truncate">pass_rate_sem1</span>
+              <span id="eng-pr1" class="font-label text-label-lg text-on-surface tabular-nums">--</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-mono text-mono-sm text-on-surface-muted block truncate">evaluation_rate</span>
+              <span id="eng-er" class="font-label text-label-lg text-on-surface tabular-nums">--</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-mono text-mono-sm text-on-surface-muted block truncate">eval_skip_rate</span>
+              <span id="eng-esr" class="font-label text-label-lg text-on-surface tabular-nums">--</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-mono text-mono-sm text-on-surface-muted block truncate">failed_units_sem1</span>
+              <span id="eng-fu" class="font-label text-label-lg text-on-surface tabular-nums">--</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-mono text-mono-sm text-on-surface-muted block truncate">zero_enroll_sem1</span>
+              <span id="eng-ze" class="font-label text-label-lg text-on-surface tabular-nums">--</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md rounded bg-primary-container text-on-primary-container flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">lightbulb</span>
+            <p id="sim-insight" class="font-body text-body-md" data-design-text-token="body-md">
+              Adjust sliders to simulate counterfactual risk.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../api.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var api = window.EdupathAPI;
+      api.wireGlobalSearchBar("#global-search");
+
+      var activeStudent = null;
+      var maxUnits = 6;
+      var maxEvals = 12;
+
+      var unitsEl = document.getElementById("sim-units");
+      var evalsEl = document.getElementById("sim-evals");
+      var skippedEl = document.getElementById("sim-skipped");
+      var tuitionEl = document.getElementById("sim-tuition");
+
+      var valUnits = document.getElementById("val-units");
+      var valEvals = document.getElementById("val-evals");
+      var valSkipped = document.getElementById("val-skipped");
+
+      function updateSliderLabels() {
+        var u = parseInt(unitsEl.value, 10);
+        var ev = parseInt(evalsEl.value, 10);
+        var s = parseInt(skippedEl.value, 10);
+        valUnits.textContent = u + " / " + maxUnits + " units";
+        valEvals.textContent = ev + (ev === 1 ? " evaluation" : " evaluations");
+        valSkipped.textContent = s + (s === 1 ? " unit" : " units");
+      }
+
+      function applyOutcomeUI(sim) {
+        var currPct = Number(sim.current_risk_pct);
+        var simPct = Number(sim.simulated_risk_pct);
+        var delta = Number(sim.delta_pct);
+
+        var currText = document.getElementById("curr-risk-text");
+        var currBar = document.getElementById("curr-risk-bar");
+        var currTier = document.getElementById("curr-tier-text");
+        currText.textContent = currPct.toFixed(1) + "%";
+        currText.className = "font-headline text-headline-md tabular-nums " + api.getRiskTextClass(sim.current_risk_level);
+        currBar.className = "w-24 rounded-t-sm transition-all duration-chart-update ease-chart-update " + api.getRiskBgClass(sim.current_risk_level);
+        currBar.style.height = Math.max(8, Math.round((currPct / 100) * 188)) + "px";
+        currTier.textContent = sim.current_risk_level + " Risk Tier";
+
+        var simText = document.getElementById("sim-risk-text");
+        var simBar = document.getElementById("sim-risk-bar");
+        var simTier = document.getElementById("sim-tier-text");
+        simText.textContent = simPct.toFixed(1) + "%";
+        simText.className = "font-headline text-headline-md tabular-nums " + api.getRiskTextClass(sim.simulated_risk_level);
+        simBar.className = "w-24 rounded-t-sm transition-all duration-chart-update ease-chart-update " + api.getRiskBgClass(sim.simulated_risk_level);
+        simBar.style.height = Math.max(8, Math.round((simPct / 100) * 188)) + "px";
+        simTier.textContent = sim.simulated_risk_level + " Risk Tier";
+
+        var deltaBadge = document.getElementById("delta-badge");
+        if (delta < -0.05) {
+          deltaBadge.textContent = delta.toFixed(1) + "% Risk Reduction";
+          deltaBadge.className = "px-gutter-md py-gutter-xs rounded-full bg-risk-low-container text-on-risk-low-container font-label text-label-md tabular-nums shrink-0";
+        } else if (delta > 0.05) {
+          deltaBadge.textContent = "+" + delta.toFixed(1) + "% Risk Increase";
+          deltaBadge.className = "px-gutter-md py-gutter-xs rounded-full bg-risk-high-container text-on-risk-high-container font-label text-label-md tabular-nums shrink-0";
+        } else {
+          deltaBadge.textContent = "0.0% Baseline";
+          deltaBadge.className = "px-gutter-md py-gutter-xs rounded-full bg-surface-secondary text-on-surface-muted font-label text-label-md tabular-nums shrink-0";
+        }
+
+        var eng = sim.simulated_engineered;
+        document.getElementById("eng-pr1").textContent = (eng.pass_rate_sem1 * 100).toFixed(1) + "%";
+        document.getElementById("eng-er").textContent = (eng.evaluation_rate * 100).toFixed(1) + "%";
+        document.getElementById("eng-esr").textContent = (eng.eval_skip_rate * 100).toFixed(1) + "%";
+        document.getElementById("eng-fu").textContent = String(eng.failed_units_sem1);
+        document.getElementById("eng-ze").textContent = eng.zero_enrollment_sem1 === 1 ? "Yes" : "No";
+        document.getElementById("sim-insight").textContent = sim.insight;
+      }
+
+      function runSimulation() {
+        if (!activeStudent) return;
+        api.simulateWhatIf({
+          student_id: activeStudent.student_id,
+          sem1_approved: parseInt(unitsEl.value, 10),
+          sem1_evaluations: parseInt(evalsEl.value, 10),
+          units_skipped: parseInt(skippedEl.value, 10),
+          tuition_up_to_date: tuitionEl.checked
+        }).then(function (sim) {
+          api.hideErrorBanner("sim-error");
+          applyOutcomeUI(sim);
+        }).catch(function (err) {
+          api.showErrorBanner("sim-error", err.message);
+        });
+      }
+
+      var debouncedSimulate = api.debounce(runSimulation, 200);
+
+      function setBaselineControls(s) {
+        maxUnits = Number(s.sem1_enrolled) > 0 ? Number(s.sem1_enrolled) : 6;
+        maxEvals = Math.max(Number(s.sem1_evaluations) || 0, maxUnits * 2, 12);
+        unitsEl.max = String(maxUnits);
+        evalsEl.max = String(maxEvals);
+        skippedEl.max = String(maxUnits);
+
+        unitsEl.value = String(s.sem1_approved);
+        evalsEl.value = String(s.sem1_evaluations);
+        skippedEl.value = String(s.sem1_without_eval);
+        tuitionEl.checked = s.tuition_fees_up_to_date === 1;
+
+        document.getElementById("cap-units-min").textContent = "0 units (Baseline: " + s.sem1_approved + ")";
+        document.getElementById("cap-units-max").textContent = maxUnits + " units";
+        document.getElementById("cap-evals-min").textContent = "0 (Baseline: " + s.sem1_evaluations + ")";
+        document.getElementById("cap-evals-max").textContent = maxEvals + " evaluations";
+        document.getElementById("cap-skipped-max").textContent = maxUnits + " units (Baseline: " + s.sem1_without_eval + ")";
+        document.getElementById("cap-tuition-base").textContent =
+          "Baseline: " + s.tuition_status + (s.tuition_fees_up_to_date === 0 ? " (Bursar check-in resolves)" : "");
+
+        updateSliderLabels();
+        runSimulation();
+      }
+
+      function loadStudentForSim(studentId) {
+        api.hideErrorBanner("sim-error");
+        var promise = studentId
+          ? api.getStudentDetail(studentId)
+          : api.getStudents({ limit: 1 }).then(function (res) {
+              if (!res.students || res.students.length === 0) {
+                throw new Error("No student records found in database.");
+              }
+              return api.getStudentDetail(res.students[0].student_id);
+            });
+
+        promise.then(function (detail) {
+          activeStudent = detail.student;
+          document.getElementById("sim-student-id").value = activeStudent.student_id;
+          document.getElementById("sim-profile-link").href =
+            "../student_risk_profile_intervention_gate/code.html?student_id=" +
+            encodeURIComponent(activeStudent.student_id);
+          document.getElementById("sim-subtitle").innerHTML =
+            'Model how academic recovery and tuition resolution change predicted dropout risk for <span class="font-mono text-mono-sm text-on-surface">' +
+            api.escapeHtml(activeStudent.student_id) +
+            "</span> (" + api.escapeHtml(activeStudent.course_name) + ").";
+          setBaselineControls(activeStudent);
+        }).catch(function (err) {
+          api.showErrorBanner("sim-error", err.message);
+        });
+      }
+
+      [unitsEl, evalsEl, skippedEl, tuitionEl].forEach(function (el) {
+        el.addEventListener("input", function () {
+          updateSliderLabels();
+          debouncedSimulate();
+        });
+        el.addEventListener("change", function () {
+          updateSliderLabels();
+          debouncedSimulate();
+        });
+      });
+
+      document.getElementById("sim-reset-btn").addEventListener("click", function () {
+        if (activeStudent) {
+          setBaselineControls(activeStudent);
+        }
+      });
+
+      document.getElementById("sim-student-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var sid = document.getElementById("sim-student-id").value.trim().toUpperCase();
+        if (sid) {
+          window.history.replaceState(null, "", "?student_id=" + encodeURIComponent(sid));
+          loadStudentForSim(sid);
+        }
+      });
+
+      loadStudentForSim(api.getQueryParam("student_id"));
+    })();
+  </script>
+
+
+</body></html>

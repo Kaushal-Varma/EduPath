@@ -1,0 +1,665 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Risk Profile &amp; Intervention Gate — Edupath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0056D2',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0040A1',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002C72',
+        'surface': '#FFFFFF',
+        'surface-secondary': '#F5F7F8',
+        'surface-hover': '#F0F3F5',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#636363',
+        'outline': '#E1E4E8',
+        'outline-strong': '#C8C6C5',
+        'risk-high': '#D93025',
+        'risk-high-container': '#FCE8E6',
+        'on-risk-high-container': '#93000A',
+        'risk-medium': '#E37400',
+        'risk-medium-container': '#FEF3C7',
+        'on-risk-medium-container': '#92400E',
+        'risk-low': '#0D9488',
+        'risk-low-container': '#CCFBF1',
+        'on-risk-low-container': '#0F766E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Source Sans 3"', 'sans-serif'],
+        'headline': ['"Source Sans 3"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'chart-update': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'chart-update': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'chart-update': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sticky Top Navbar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <a href="../admin_overview_dashboard/code.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+          </div>
+          <span class="font-headline text-title-lg text-primary tracking-tight" data-design-text-token="title-lg">Edupath</span>
+        </a>
+
+        <div class="hidden md:flex flex-1 max-w-sm items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-surface-secondary border border-outline focus-within:border-primary focus-within:bg-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-on-surface-muted text-[18px]" aria-hidden="true">search</span>
+          <input id="global-search" type="search" aria-label="Search student ID, course, or SHAP driver" placeholder="Search student ID, course, or SHAP driver..." class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-0">
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-md lg:gap-gutter-lg overflow-x-auto">
+          <a href="../admin_overview_dashboard/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Overview</a>
+          <a href="../teacher_early_warning_triage/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Triage</a>
+          <a href="../student_risk_profile_intervention_gate/code.html" aria-current="page" class="py-5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Student Profile</a>
+          <a href="../interactive_what_if_risk_simulator/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Simulator</a>
+          <a href="../model_data_feedback_loop/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Model &amp; Data</a>
+          <a href="../model_data_feedback_loop/code.html#feedback-loop" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Feedback Loop</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Course Home Split -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <div id="profile-error" hidden class="p-gutter-md rounded border border-risk-high bg-risk-high-container text-on-risk-high-container font-label text-label-md"></div>
+
+      <!-- Breadcrumb Back Link + Quick Student Jump -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <a href="../teacher_early_warning_triage/code.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Back to Early-Warning Triage</span>
+        </a>
+
+        <form id="jump-student-form" class="flex items-center gap-gutter-sm">
+          <label for="jump-student-id" class="font-label text-label-md text-on-surface-muted whitespace-nowrap">Student ID:</label>
+          <input id="jump-student-id" type="text" placeholder="EDU-0001" class="w-32 rounded-sm border border-outline-strong bg-surface px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-primary">
+          <button type="submit" class="px-gutter-md py-gutter-xs rounded-sm border border-primary bg-surface text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-state-change">Load</button>
+          <a id="open-simulator-link" href="../interactive_what_if_risk_simulator/code.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span>What-If Simulator</span>
+          </a>
+        </form>
+      </div>
+
+      <div class="flex flex-col lg:flex-row items-start gap-gutter-lg">
+        <!-- Left Panel (320px) -->
+        <aside class="w-full lg:w-[320px] shrink-0 flex flex-col gap-gutter-md">
+          <!-- Student Summary Card -->
+          <section class="bg-surface border border-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span id="profile-student-id" class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">--</span>
+                <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Student Risk Profile</h1>
+              </div>
+              <span id="profile-risk-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-secondary text-on-surface-muted font-label text-label-md shrink-0" data-design-text-token="label-md">--</span>
+            </div>
+
+            <!-- Risk Probability Gauge (0-100%) -->
+            <div class="flex flex-col items-center py-gutter-md border-y border-outline">
+              <div class="relative w-44 h-24 overflow-hidden flex items-end justify-center">
+                <svg viewBox="0 0 180 100" class="w-full h-full" role="img" aria-label="Predicted dropout probability gauge">
+                  <!-- Track arc: radius 70, center 90,90, semi-circle circumference = 219.91 -->
+                  <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#E1E4E8" stroke-width="14" stroke-linecap="round"></path>
+                  <path id="gauge-arc" d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#D93025" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 219.91"></path>
+                </svg>
+                <div class="absolute bottom-1 text-center">
+                  <span id="gauge-pct" class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">--%</span>
+                </div>
+              </div>
+              <span class="font-label text-label-md text-on-surface-muted mt-gutter-xs" data-design-text-token="label-md">Predicted Dropout Probability (0–100%)</span>
+            </div>
+
+            <!-- Key Attributes -->
+            <dl class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Course</dt>
+                <dd id="attr-course" class="font-label text-label-lg text-on-surface text-right" data-design-text-token="label-lg">--</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Age at Enrollment</dt>
+                <dd id="attr-age" class="font-label text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">--</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Scholarship Status</dt>
+                <dd id="attr-scholarship" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">--</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Tuition Status</dt>
+                <dd id="attr-tuition" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">--</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Vertical Intervention Status Checklist -->
+          <section class="bg-surface border border-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Intervention Checklist</h2>
+            <ol class="flex flex-col gap-gutter-md">
+              <li class="flex items-start gap-gutter-sm">
+                <span id="checklist-flag-icon" class="material-symbols-outlined text-risk-low text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+                <div>
+                  <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Early-Warning Scored</p>
+                  <p id="checklist-flag-desc" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">--</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-risk-low text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+                <div>
+                  <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">SHAP Evidence Generated</p>
+                  <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Live TreeExplainer attributions</p>
+                </div>
+              </li>
+              <li id="checklist-gate" class="flex items-start gap-gutter-sm">
+                <span id="checklist-gate-icon" class="material-symbols-outlined text-primary text-[20px] shrink-0" aria-hidden="true">radio_button_checked</span>
+                <div>
+                  <p id="checklist-gate-title" class="font-label text-label-lg text-primary" data-design-text-token="label-lg">Advisor Intervention Gate</p>
+                  <p id="checklist-gate-desc" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Awaiting teacher approval</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span id="checklist-outcome-icon" class="material-symbols-outlined text-outline-strong text-[20px] shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                <div>
+                  <p id="checklist-outcome-title" class="font-label text-label-lg text-on-surface-muted" data-design-text-token="label-lg">Post-Term Outcome Logged</p>
+                  <p id="checklist-outcome-desc" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Pending semester close</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </aside>
+
+        <!-- Right Main Panel with Horizontal Underline Tabs -->
+        <section class="flex-1 min-w-0 w-full bg-surface border border-outline rounded p-gutter-lg flex flex-col gap-gutter-lg" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Student profile sections" class="flex items-center gap-gutter-lg border-b border-outline overflow-x-auto">
+            <button role="tab" id="tab-shap" aria-selected="true" aria-controls="panel-shap" tabindex="0" class="pb-gutter-md border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">SHAP Breakdown</span>
+            </button>
+            <button role="tab" id="tab-plan" aria-selected="false" aria-controls="panel-plan" tabindex="-1" class="pb-gutter-md border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Recommended Plan</span>
+            </button>
+            <button role="tab" id="tab-log" aria-selected="false" aria-controls="panel-log" tabindex="-1" class="pb-gutter-md border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Activity Log</span>
+            </button>
+          </div>
+
+          <!-- Tab 1: SHAP Breakdown -->
+          <div role="tabpanel" id="panel-shap" aria-labelledby="tab-shap" tabindex="0" class="flex flex-col gap-gutter-lg">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface mb-gutter-xs" data-design-text-token="title-lg">Per-Student SHAP Contribution Breakdown</h2>
+              <p id="shap-subtitle" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+                Red bars push dropout risk UP; teal bars push dropout risk DOWN relative to the cohort base rate.
+              </p>
+            </div>
+
+            <!-- Horizontal Diverging SHAP Bars -->
+            <div id="shap-bars-container" class="flex flex-col gap-gutter-md bg-surface-secondary border border-outline rounded p-gutter-lg">
+              <!-- Populated dynamically via shap.TreeExplainer -->
+            </div>
+
+            <!-- Learning Gap Indicators -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Learning Gap Indicators</h3>
+              <div id="evidence-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Recommended Plan (Human-in-the-Loop Gate) -->
+          <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0" hidden class="flex flex-col gap-gutter-lg">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface mb-gutter-xs" data-design-text-token="title-lg">Recommended Intervention Plan</h2>
+              <p id="plan-subtitle" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+                Tailored to live SHAP risk drivers. Advisor sign-off saves directly to SQLite.
+              </p>
+            </div>
+
+            <div id="recommendations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <label for="teacher-name" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Advisor Name</label>
+                <input id="teacher-name" type="text" value="Prof. Advisor" class="w-full rounded-sm border border-outline-strong bg-surface p-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+              </div>
+              <div class="sm:col-span-2 flex flex-col gap-gutter-sm">
+                <label for="teacher-note" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Advisor &amp; Teacher Note</label>
+                <textarea id="teacher-note" rows="3" placeholder="Add advisor outreach note..." class="w-full rounded-sm border border-outline-strong bg-surface p-gutter-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary"></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <button id="approve-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Approve Intervention</span>
+              </button>
+              <button id="followup-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-sm border border-primary bg-surface text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Flag for Follow-Up</span>
+              </button>
+              <span id="gate-feedback" hidden class="font-label text-label-md text-risk-low" data-design-text-token="label-md">Saved to SQLite Activity Log</span>
+            </div>
+          </div>
+
+          <!-- Tab 3: Activity Log -->
+          <div role="tabpanel" id="panel-log" aria-labelledby="tab-log" tabindex="0" hidden class="flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Intervention Activity Log</h2>
+            <ul id="activity-log-list" class="flex flex-col divide-y divide-outline border border-outline rounded">
+              <!-- Populated from SQLite interventions + outcomes -->
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../api.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var api = window.EdupathAPI;
+      api.wireGlobalSearchBar("#global-search");
+
+      var tabs = document.querySelectorAll('[role="tab"]');
+      var panels = document.querySelectorAll('[role="tabpanel"]');
+      var activeStudentId = null;
+
+      function activateTab(tab) {
+        tabs.forEach(function (t) {
+          var selected = t === tab;
+          t.setAttribute("aria-selected", selected ? "true" : "false");
+          t.setAttribute("tabindex", selected ? "0" : "-1");
+          t.classList.toggle("border-primary", selected);
+          t.classList.toggle("text-primary", selected);
+          t.classList.toggle("border-transparent", !selected);
+          t.classList.toggle("text-on-surface-muted", !selected);
+        });
+        panels.forEach(function (p) {
+          p.hidden = p.id !== tab.getAttribute("aria-controls");
+        });
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener("click", function () { activateTab(t); });
+      });
+
+      function updateChecklist(student, interventions, outcomes, thresholds) {
+        var flagIcon = document.getElementById("checklist-flag-icon");
+        var flagDesc = document.getElementById("checklist-flag-desc");
+        var pct = Number(student.risk_probability_pct);
+        var hiPct = thresholds && thresholds.high_pct != null ? Number(thresholds.high_pct) : 70;
+        var medPct = thresholds && thresholds.medium_pct != null ? Number(thresholds.medium_pct) : 40;
+        if (student.risk_level === "High") {
+          flagIcon.textContent = "check_circle";
+          flagIcon.className = "material-symbols-outlined text-risk-high text-[20px] shrink-0";
+          flagDesc.textContent = "High-risk threshold exceeded (" + pct.toFixed(1) + "% ≥ " + hiPct.toFixed(0) + "%)";
+        } else if (student.risk_level === "Medium") {
+          flagIcon.textContent = "check_circle";
+          flagIcon.className = "material-symbols-outlined text-risk-medium text-[20px] shrink-0";
+          flagDesc.textContent = "Medium-risk watch tier (" + pct.toFixed(1) + "%)";
+        } else {
+          flagIcon.textContent = "check_circle";
+          flagIcon.className = "material-symbols-outlined text-risk-low text-[20px] shrink-0";
+          flagDesc.textContent = "Low-risk cohort (" + pct.toFixed(1) + "% < " + medPct.toFixed(0) + "%)";
+        }
+
+        var gateIcon = document.getElementById("checklist-gate-icon");
+        var gateTitle = document.getElementById("checklist-gate-title");
+        var gateDesc = document.getElementById("checklist-gate-desc");
+        var hasApproved = interventions.some(function (i) { return i.action === "Approved"; });
+        var hasFollowUp = interventions.some(function (i) { return i.action === "Follow-Up"; });
+
+        if (hasApproved) {
+          gateIcon.textContent = "check_circle";
+          gateIcon.className = "material-symbols-outlined text-risk-low text-[20px] shrink-0";
+          gateTitle.className = "font-label text-label-lg text-on-surface";
+          gateDesc.textContent = "Intervention approved by advisor";
+        } else if (hasFollowUp) {
+          gateIcon.textContent = "schedule";
+          gateIcon.className = "material-symbols-outlined text-risk-medium text-[20px] shrink-0";
+          gateTitle.className = "font-label text-label-lg text-risk-medium";
+          gateDesc.textContent = "Flagged for follow-up (" + interventions.length + " note)";
+        } else {
+          gateIcon.textContent = "radio_button_checked";
+          gateIcon.className = "material-symbols-outlined text-primary text-[20px] shrink-0";
+          gateTitle.className = "font-label text-label-lg text-primary";
+          gateDesc.textContent = "Awaiting teacher approval";
+        }
+
+        var outcomeIcon = document.getElementById("checklist-outcome-icon");
+        var outcomeTitle = document.getElementById("checklist-outcome-title");
+        var outcomeDesc = document.getElementById("checklist-outcome-desc");
+        if (outcomes && outcomes.length > 0) {
+          var latestOutcome = outcomes[0];
+          outcomeIcon.textContent = "check_circle";
+          outcomeIcon.className = "material-symbols-outlined text-risk-low text-[20px] shrink-0";
+          outcomeTitle.className = "font-label text-label-lg text-on-surface";
+          outcomeDesc.textContent = latestOutcome.outcome + " (" + api.formatTimestamp(latestOutcome.recorded_at) + ")";
+        } else {
+          outcomeIcon.textContent = "radio_button_unchecked";
+          outcomeIcon.className = "material-symbols-outlined text-outline-strong text-[20px] shrink-0";
+          outcomeTitle.className = "font-label text-label-lg text-on-surface-muted";
+          outcomeDesc.textContent = "Pending semester close";
+        }
+      }
+
+      function renderShapBars(shapValues, baseRatePct) {
+        document.getElementById("shap-subtitle").textContent =
+          "Red bars push dropout risk UP; teal bars push dropout risk DOWN relative to the cohort base rate (" +
+          Number(baseRatePct).toFixed(1) + "%).";
+
+        var top = (shapValues || []).slice(0, 10);
+        var maxAbs = top.reduce(function (mx, item) {
+          return Math.max(mx, Math.abs(Number(item.shap_value)));
+        }, 0.01);
+
+        var container = document.getElementById("shap-bars-container");
+        container.innerHTML = top.map(function (item) {
+          var val = Number(item.shap_value);
+          var pctWidth = Math.max(4, Math.min(96, Math.round((Math.abs(val) / maxAbs) * 92)));
+          var isUp = val >= 0;
+          var sign = isUp ? "+" : "";
+          var valColor = isUp ? "text-on-risk-high-container" : "text-on-risk-low-container";
+
+          var leftSide = isUp
+            ? '<div class="w-1/2 flex justify-end"></div>'
+            : '<div class="w-1/2 flex justify-end items-center"><div class="h-4 bg-risk-low rounded-l-sm" style="width: ' + pctWidth + '%;"></div></div>';
+          var rightSide = isUp
+            ? '<div class="w-1/2 flex items-center"><div class="h-4 bg-risk-high rounded-r-sm" style="width: ' + pctWidth + '%;"></div></div>'
+            : '<div class="w-1/2"></div>';
+
+          return (
+            '<div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm">' +
+              '<span class="sm:col-span-4 font-label text-label-md text-on-surface truncate" title="' + api.escapeHtml(item.display) + '">' + api.escapeHtml(item.display) + '</span>' +
+              '<div class="sm:col-span-6 flex items-center gap-gutter-sm">' +
+                leftSide +
+                '<div class="w-px h-6 bg-outline-strong shrink-0"></div>' +
+                rightSide +
+              '</div>' +
+              '<span class="sm:col-span-2 text-right font-mono text-mono-sm tabular-nums ' + valColor + '">' + sign + val.toFixed(3) + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderEvidenceCards(s) {
+        var sem1Color = s.pass_rate_sem1 < 0.5 ? "text-risk-high" : "text-on-surface";
+        var failedUnits = Number(s.failed_units_sem1 || 0);
+        var failColor = failedUnits > 0 ? "text-risk-high" : "text-on-risk-low-container";
+        var skippedUnits = Number(s.sem1_without_eval || 0);
+        var enrolledUnits = Number(s.sem1_enrolled || 0);
+
+        document.getElementById("evidence-cards").innerHTML =
+          '<div class="border border-outline rounded p-gutter-md">' +
+            '<span class="font-label text-label-md text-on-surface-muted">1st Sem Units Approved</span>' +
+            '<p class="font-headline text-title-lg tabular-nums mt-1 ' + sem1Color + '">' + s.sem1_approved + ' / ' + enrolledUnits + ' approved</p>' +
+            '<span class="font-body text-body-md text-on-surface-muted tabular-nums">Avg grade: ' + Number(s.sem1_grade).toFixed(1) + ' / 20</span>' +
+          '</div>' +
+          '<div class="border border-outline rounded p-gutter-md">' +
+            '<span class="font-label text-label-md text-on-surface-muted">Failed Units (Sem 1)</span>' +
+            '<p class="font-headline text-title-lg tabular-nums mt-1 ' + failColor + '">' + failedUnits + ' failed unit' + (failedUnits === 1 ? '' : 's') + '</p>' +
+            '<span class="font-body text-body-md text-on-surface-muted tabular-nums">Pass rate: ' + Number(s.pass_rate_sem1_pct).toFixed(1) + '%</span>' +
+          '</div>' +
+          '<div class="border border-outline rounded p-gutter-md">' +
+            '<span class="font-label text-label-md text-on-surface-muted">1st Sem Evaluations</span>' +
+            '<p class="font-headline text-title-lg text-on-surface tabular-nums mt-1">' + s.sem1_evaluations + ' completed</p>' +
+            '<span class="font-body text-body-md text-on-surface-muted tabular-nums">Eval rate: ' + Number(s.evaluation_rate_pct).toFixed(1) + '%</span>' +
+          '</div>' +
+          '<div class="border border-outline rounded p-gutter-md">' +
+            '<span class="font-label text-label-md text-on-surface-muted">Evaluations Skipped</span>' +
+            '<p class="font-headline text-title-lg text-on-surface tabular-nums mt-1">' + skippedUnits + ' of ' + enrolledUnits + ' units</p>' +
+            '<span class="font-body text-body-md text-on-surface-muted tabular-nums">' + Number(s.eval_skip_rate_pct).toFixed(1) + '% eval skip rate</span>' +
+          '</div>';
+      }
+
+      function renderRecommendations(sid, recs) {
+        document.getElementById("plan-subtitle").textContent =
+          "Tailored to " + sid + "'s live SHAP drivers. Advisor sign-off saves directly to SQLite.";
+
+        document.getElementById("recommendations-grid").innerHTML = (recs || []).map(function (r) {
+          return (
+            '<div class="border border-outline rounded p-gutter-md bg-surface-secondary flex flex-col gap-gutter-xs">' +
+              '<div class="flex items-center gap-gutter-xs text-primary">' +
+                '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + api.escapeHtml(r.icon) + '</span>' +
+                '<h3 class="font-title text-title-md text-on-surface">' + api.escapeHtml(r.title) + '</h3>' +
+              '</div>' +
+              '<p class="font-body text-body-md text-on-surface-muted">' + api.escapeHtml(r.description) + '</p>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderActivityLog(sid, interventions, outcomes) {
+        var listEl = document.getElementById("activity-log-list");
+        var entries = [];
+
+        (interventions || []).forEach(function (item) {
+          var badgeCls = item.action === "Approved"
+            ? "bg-risk-low-container text-on-risk-low-container"
+            : "bg-risk-medium-container text-on-risk-medium-container";
+          entries.push({
+            ts: item.created_at,
+            html:
+              '<li class="p-gutter-md flex items-start justify-between gap-gutter-md">' +
+                '<div>' +
+                  '<div class="flex items-center gap-gutter-sm">' +
+                    '<span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-md ' + badgeCls + '">' + api.escapeHtml(item.action) + '</span>' +
+                    '<span class="font-label text-label-md text-on-surface-muted">' + api.escapeHtml(item.teacher_name) + '</span>' +
+                  '</div>' +
+                  '<p class="font-body text-body-md text-on-surface mt-gutter-xs">' + api.escapeHtml(item.teacher_note) + '</p>' +
+                '</div>' +
+                '<span class="font-body text-body-md text-on-surface-muted shrink-0 tabular-nums">' + api.escapeHtml(api.formatTimestamp(item.created_at)) + '</span>' +
+              '</li>'
+          });
+        });
+
+        (outcomes || []).forEach(function (item) {
+          var badgeCls = item.outcome === "Retained"
+            ? "bg-risk-low-container text-on-risk-low-container"
+            : "bg-risk-high-container text-on-risk-high-container";
+          entries.push({
+            ts: item.recorded_at,
+            html:
+              '<li class="p-gutter-md flex items-start justify-between gap-gutter-md">' +
+                '<div>' +
+                  '<span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-md ' + badgeCls + '">Outcome: ' + api.escapeHtml(item.outcome) + '</span>' +
+                  '<p class="font-body text-body-md text-on-surface mt-gutter-xs">Post-intervention outcome logged for ' + api.escapeHtml(sid) + '.</p>' +
+                '</div>' +
+                '<span class="font-body text-body-md text-on-surface-muted shrink-0 tabular-nums">' + api.escapeHtml(api.formatTimestamp(item.recorded_at)) + '</span>' +
+              '</li>'
+          });
+        });
+
+        if (entries.length === 0) {
+          listEl.innerHTML =
+            '<li class="p-gutter-lg text-center font-body text-body-md text-on-surface-muted">' +
+              'No advisor interventions logged yet for ' + api.escapeHtml(sid) + '. Use the Recommended Plan tab to approve or flag for follow-up.' +
+            '</li>';
+          return;
+        }
+
+        entries.sort(function (a, b) {
+          return String(b.ts).localeCompare(String(a.ts));
+        });
+        listEl.innerHTML = entries.map(function (e) { return e.html; }).join("");
+      }
+
+      function renderProfile(data) {
+        var s = data.student;
+        activeStudentId = s.student_id;
+
+        document.getElementById("jump-student-id").value = s.student_id;
+        document.getElementById("open-simulator-link").href =
+          "../interactive_what_if_risk_simulator/code.html?student_id=" + encodeURIComponent(s.student_id);
+
+        document.getElementById("profile-student-id").textContent = s.student_id;
+        var badge = document.getElementById("profile-risk-badge");
+        badge.textContent = s.risk_level + " Risk";
+        badge.className =
+          "px-gutter-sm py-gutter-xs rounded-full font-label text-label-md shrink-0 " +
+          api.getRiskBadgeClasses(s.risk_level);
+
+        var pct = Number(s.risk_probability_pct);
+        var arcLen = (pct / 100) * 219.91;
+        var arc = document.getElementById("gauge-arc");
+        arc.setAttribute("stroke-dasharray", arcLen.toFixed(1) + " 219.91");
+        arc.setAttribute("stroke", api.getRiskStrokeColor(s.risk_level));
+
+        var pctEl = document.getElementById("gauge-pct");
+        pctEl.textContent = pct.toFixed(1) + "%";
+        pctEl.className = "font-display text-headline-lg tabular-nums " + api.getRiskTextClass(s.risk_level);
+
+        document.getElementById("attr-course").textContent = s.course_name;
+        document.getElementById("attr-age").textContent = s.age_at_enrollment + " years";
+        document.getElementById("attr-scholarship").textContent =
+          s.scholarship_holder === 1 ? "Scholarship Holder" : "Non-Holder";
+        var tuitionEl = document.getElementById("attr-tuition");
+        tuitionEl.textContent = s.tuition_status;
+        tuitionEl.className =
+          "font-label text-label-lg " +
+          (s.tuition_fees_up_to_date === 1 ? "text-risk-low" : "text-risk-high");
+
+        updateChecklist(s, data.interventions || [], data.outcomes || [], data.thresholds);
+        renderShapBars(data.shap_values, data.base_rate_pct);
+        renderEvidenceCards(s);
+        renderRecommendations(s.student_id, data.recommendations);
+        renderActivityLog(s.student_id, data.interventions, data.outcomes);
+      }
+
+      function loadStudent(studentId) {
+        api.hideErrorBanner("profile-error");
+        var promise = studentId
+          ? api.getStudentDetail(studentId)
+          : api.getStudents({ limit: 1 }).then(function (res) {
+              if (!res.students || res.students.length === 0) {
+                throw new Error("No student records found in database.");
+              }
+              return api.getStudentDetail(res.students[0].student_id);
+            });
+
+        promise.then(renderProfile).catch(function (err) {
+          api.showErrorBanner("profile-error", err.message);
+        });
+      }
+
+      function submitAction(action) {
+        if (!activeStudentId) return;
+        var noteEl = document.getElementById("teacher-note");
+        var teacherEl = document.getElementById("teacher-name");
+        var feedback = document.getElementById("gate-feedback");
+        var approveBtn = document.getElementById("approve-btn");
+        var followupBtn = document.getElementById("followup-btn");
+
+        approveBtn.disabled = true;
+        followupBtn.disabled = true;
+
+        api.createIntervention({
+          student_id: activeStudentId,
+          action: action,
+          teacher_note: noteEl.value,
+          teacher_name: teacherEl.value
+        }).then(function () {
+          noteEl.value = "";
+          return Promise.all([
+            api.getStudentDetail(activeStudentId),
+            api.getImpact().catch(function () { return null; })
+          ]);
+        }).then(function (results) {
+          var freshData = results[0];
+          var impact = results[1];
+          feedback.textContent = impact
+            ? action + " saved to SQLite Activity Log · Approved interventions: " + impact.interventions_approved
+            : action + " saved to SQLite Activity Log.";
+          feedback.hidden = false;
+          renderProfile(freshData);
+        }).catch(function (err) {
+          api.showErrorBanner("profile-error", err.message);
+        }).finally(function () {
+          approveBtn.disabled = false;
+          followupBtn.disabled = false;
+        });
+      }
+
+      document.getElementById("approve-btn").addEventListener("click", function () {
+        submitAction("Approved");
+      });
+
+      document.getElementById("followup-btn").addEventListener("click", function () {
+        submitAction("Follow-Up");
+      });
+
+      document.getElementById("jump-student-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var sid = document.getElementById("jump-student-id").value.trim().toUpperCase();
+        if (sid) {
+          window.history.replaceState(null, "", "?student_id=" + encodeURIComponent(sid));
+          loadStudent(sid);
+        }
+      });
+
+      loadStudent(api.getQueryParam("student_id"));
+    })();
+  </script>
+
+
+</body></html>
