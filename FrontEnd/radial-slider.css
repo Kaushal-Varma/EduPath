@@ -1,0 +1,185 @@
+.concentric-dial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: #0B0D12;
+  border: 1px solid #262B38;
+}
+
+.concentric-dial-wrap {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.concentric-dial-wrap:active {
+  cursor: grabbing;
+}
+
+.concentric-dial-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.concentric-seg {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: butt;
+  transition: stroke 150ms ease, opacity 150ms ease;
+}
+
+.concentric-seg--off {
+  stroke: #1C212C;
+}
+
+.concentric-seg--outer-on {
+  stroke: rgba(59, 130, 246, 0.72);
+}
+
+.concentric-seg--outer-head {
+  stroke: #3B82F6;
+  filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.65));
+}
+
+.concentric-seg--mid-on {
+  stroke: rgba(45, 212, 191, 0.72);
+}
+
+.concentric-seg--mid-head {
+  stroke: #2DD4BF;
+  filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.65));
+}
+
+.concentric-seg--inner-on {
+  stroke: rgba(251, 146, 60, 0.72);
+}
+
+.concentric-seg--inner-head {
+  stroke: #FB923C;
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.65));
+}
+
+.concentric-knob {
+  stroke: #0B0D12;
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.concentric-knob--outer {
+  fill: #93C5FD;
+  filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.8));
+}
+
+.concentric-knob--mid {
+  fill: #99F6E4;
+  filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.8));
+}
+
+.concentric-knob--inner {
+  fill: #FED7AA;
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.8));
+}
+
+.concentric-center {
+  position: absolute;
+  inset: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #14171F;
+  border: 1px solid #262B38;
+  pointer-events: none;
+  text-align: center;
+  padding: 6px;
+}
+
+.concentric-center-val {
+  font-family: "Source Code Pro", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #F1F5F9;
+  font-variant-numeric: tabular-nums;
+}
+
+.concentric-center-lbl {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #94A3B8;
+}
+
+.concentric-legend {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concentric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #14171F;
+  border: 1px solid #262B38;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.concentric-row[data-active='1'],
+.concentric-row:focus-visible {
+  border-color: #3B82F6;
+}
+
+.concentric-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.concentric-row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #F1F5F9;
+}
+
+.concentric-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  flex: none;
+}
+
+.concentric-row-val {
+  font-family: "Source Code Pro", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.concentric-row-caps {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #94A3B8;
+  font-variant-numeric: tabular-nums;
+}

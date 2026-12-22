@@ -1,0 +1,531 @@
+<!DOCTYPE html><html lang="en" class="dark" style="color-scheme: dark;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model, Data &amp; Feedback Loop — Edupath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B82F6',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#60A5FA',
+        'primary-container': '#1E3A5F',
+        'on-primary-container': '#BFDBFE',
+        'surface': '#14171F',
+        'surface-secondary': '#0B0D12',
+        'surface-hover': '#1C212C',
+        'on-surface': '#F1F5F9',
+        'on-surface-muted': '#94A3B8',
+        'outline': '#262B38',
+        'outline-strong': '#363D4F',
+        'risk-high': '#F87171',
+        'risk-high-container': '#3B181D',
+        'on-risk-high-container': '#FCA5A5',
+        'risk-medium': '#FB923C',
+        'risk-medium-container': '#3B2412',
+        'on-risk-medium-container': '#FDBA74',
+        'risk-low': '#2DD4BF',
+        'risk-low-container': '#113230',
+        'on-risk-low-container': '#99F6E4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Source Sans 3"', 'sans-serif'],
+        'headline': ['"Source Sans 3"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'chart-update': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'chart-update': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'chart-update': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../glass-surface.css">
+  <link rel="stylesheet" href="../pill-nav.css">
+  <link rel="stylesheet" href="../magic-bento.css">
+  <link rel="stylesheet" href="../liquid-transition.css">
+  <link rel="stylesheet" href="../glow-cursor.css">
+  <script src="../glass-surface.js" defer></script>
+  <script src="../pill-nav.js" defer></script>
+  <script src="../magic-bento.js" defer></script>
+  <script src="../liquid-transition.js" defer></script>
+  <script src="../glow-cursor.js" defer></script>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sticky Top Navbar -->
+    <header class="sticky top-0 z-30 pt-3 px-page-margin pointer-events-none">
+      <div data-glass-navbar class="pointer-events-auto max-w-[1280px] mx-auto px-gutter-lg h-16 w-full rounded-full border border-outline/60 bg-transparent flex items-center justify-between gap-gutter-lg">
+        <a href="../admin_overview_dashboard/code.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+          </div>
+          <span class="font-headline text-title-lg text-primary tracking-tight" data-design-text-token="title-lg">Edupath</span>
+        </a>
+
+        <div data-glass-search class="hidden md:flex flex-1 max-w-sm items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-transparent border border-outline focus-within:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-on-surface-muted text-[18px]" aria-hidden="true">search</span>
+          <input id="global-search" type="search" aria-label="Search student ID, course, or SHAP driver" placeholder="Search student ID, course, or SHAP driver..." class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-0">
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-md lg:gap-gutter-lg overflow-x-auto">
+          <a href="../admin_overview_dashboard/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Overview</a>
+          <a href="../teacher_early_warning_triage/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Triage</a>
+          <a href="../student_risk_profile_intervention_gate/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Profile</a>
+          <a href="../interactive_what_if_risk_simulator/code.html" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Simulator</a>
+          <a id="nav-model-data" href="../model_data_feedback_loop/code.html" aria-current="page" class="py-5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Model &amp; Data</a>
+          <a id="nav-feedback-loop" href="#feedback-loop" class="py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Feedback Loop</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Coursera About/Syllabus Layout -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <div id="model-error" hidden class="p-gutter-md rounded border border-risk-high bg-risk-high-container text-on-risk-high-container font-label text-label-md"></div>
+
+      <div>
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Model, Data &amp; Feedback Loop</h1>
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+          Global SHAP feature importance, privacy-first data minimization, and live SQLite outcome feedback &amp; drift auditing.
+        </p>
+      </div>
+
+      <!-- Top Grid: Global SHAP Drivers + Data Minimization -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Global Top 8 SHAP Risk Drivers (7 cols) -->
+        <section class="lg:col-span-7 bg-surface border border-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+          <header>
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Global Top 8 SHAP Risk Drivers</h2>
+            <p id="global-shap-subtitle" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Mean |SHAP value| across unseen test set.</p>
+          </header>
+
+          <div id="global-shap-list" class="flex flex-col gap-gutter-md">
+            <!-- Populated dynamically from /api/overview -->
+          </div>
+        </section>
+
+        <!-- Data Minimization Card (5 cols) -->
+        <section class="lg:col-span-5 bg-surface border border-outline rounded p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <header>
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Data Minimization &amp; Engineered Signals</h2>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Ethical feature governance for UCI #697.</p>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="p-gutter-md rounded bg-risk-low-container text-on-risk-low-container">
+              <span id="dm-kept-count" class="font-display text-headline-lg tabular-nums block" data-design-text-token="headline-lg">--</span>
+              <span id="dm-kept-desc" class="font-label text-label-md" data-design-text-token="label-md">Kept Actionable Features</span>
+            </div>
+            <div class="p-gutter-md rounded bg-surface-secondary border border-outline text-on-surface">
+              <span id="dm-removed-count" class="font-display text-headline-lg tabular-nums block" data-design-text-token="headline-lg">--</span>
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Removed Sensitive / Macro / Sem-2</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline">
+            <span class="font-label text-label-md text-on-surface-muted">Dropped Sensitive, Macro &amp; Sem-2 Columns:</span>
+            <p id="dm-removed-list" class="font-body text-body-md text-on-surface-muted leading-snug">--</p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline">
+            <h3 id="dm-engineered-title" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Engineered Retention Signals</h3>
+            <ul id="dm-engineered-list" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Grid: Feedback Loop Control + Coming in v2 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Feedback Loop Control (7 cols) -->
+        <section id="feedback-loop" class="lg:col-span-7 bg-surface border border-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Feedback Loop Control</h2>
+              <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Record post-intervention outcomes in SQLite and audit model drift.</p>
+            </div>
+            <button id="retrain-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg">Run Drift Check / Retrain</span>
+            </button>
+          </header>
+
+          <!-- Live SQLite Feedback Counters -->
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-label text-label-md text-on-surface-muted block">Logged Outcomes</span>
+              <span id="fb-outcomes-count" class="font-headline text-title-lg text-on-surface tabular-nums">--</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-label text-label-md text-on-surface-muted block">Retained / Dropped</span>
+              <span id="fb-split-count" class="font-headline text-title-lg text-on-surface tabular-nums">--</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <span class="font-label text-label-md text-on-surface-muted block">Interventions</span>
+              <span id="fb-interventions-count" class="font-headline text-title-lg text-on-surface tabular-nums">--</span>
+            </div>
+          </div>
+
+          <form id="outcome-form" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-end">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="outcome-student" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Student ID</label>
+              <input id="outcome-student" type="text" placeholder="EDU-0001" class="rounded-sm border border-outline-strong px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="outcome-status" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Post-Intervention Outcome</label>
+              <select id="outcome-status" class="rounded-sm border border-outline-strong px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option value="Retained">Retained</option>
+                <option value="Dropped Out">Dropped Out</option>
+              </select>
+            </div>
+            <button id="outcome-submit-btn" type="submit" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-sm border border-primary bg-surface text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Record Outcome</span>
+            </button>
+          </form>
+
+          <p id="loop-status" hidden class="font-label text-label-md text-risk-low" data-design-text-token="label-md"></p>
+
+          <!-- Recent SQLite Outcomes & Model Runs -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-outline">
+            <div>
+              <h3 class="font-label text-label-md text-on-surface mb-gutter-xs">Recent Recorded Outcomes</h3>
+              <ul id="recent-outcomes-list" class="flex flex-col gap-gutter-xs text-body-md text-on-surface-muted"></ul>
+            </div>
+            <div>
+              <h3 class="font-label text-label-md text-on-surface mb-gutter-xs">Model Run Audit Log</h3>
+              <ul id="recent-runs-list" class="flex flex-col gap-gutter-xs text-body-md text-on-surface-muted"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Subtle Coming in v2 (Roadmap) + Impact Tracker Column (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <!-- Intervention Impact & Improvement Tracker -->
+          <section class="bg-surface border border-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Intervention Impact &amp; Improvement Tracker</h2>
+                <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Live cohort funnel from High-Risk flagging through retention outcomes.</p>
+              </div>
+              <span id="impact-retention-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-risk-low-container text-on-risk-low-container font-label text-label-md tabular-nums shrink-0">--% Retained</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-md">
+              <!-- Step 1: High-Risk Flagged -->
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface">1. High-Risk Flagged</span>
+                  <span id="impact-flagged-val" class="font-mono text-mono-sm text-on-surface tabular-nums">--</span>
+                </div>
+                <div class="w-full h-3 rounded-sm bg-surface-secondary overflow-hidden">
+                  <div id="impact-flagged-bar" class="h-full bg-risk-high rounded-sm transition-all duration-chart-update" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <!-- Step 2: Interventions Approved -->
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface">2. Interventions Approved</span>
+                  <span id="impact-approved-val" class="font-mono text-mono-sm text-primary tabular-nums">--</span>
+                </div>
+                <div class="w-full h-3 rounded-sm bg-surface-secondary overflow-hidden">
+                  <div id="impact-approved-bar" class="h-full bg-primary rounded-sm transition-all duration-chart-update" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Step 3: Post-Intervention Retained -->
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface">3. Post-Intervention Retained</span>
+                  <span id="impact-retained-val" class="font-mono text-mono-sm text-risk-low tabular-nums">--</span>
+                </div>
+                <div class="w-full h-3 rounded-sm bg-surface-secondary overflow-hidden">
+                  <div id="impact-retained-bar" class="h-full bg-risk-low rounded-sm transition-all duration-chart-update" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline font-body text-body-md text-on-surface-muted tabular-nums">
+              <span id="impact-followups-text">Follow-ups flagged: --</span>
+              <span id="impact-dropped-text">Dropped out: --</span>
+            </div>
+          </section>
+
+          <!-- Subtle Coming in v2 (Roadmap) Card -->
+          <section class="bg-surface-secondary border border-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Coming in v2 (Roadmap)</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface border border-outline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Planned</span>
+            </div>
+            <ul class="flex flex-col gap-gutter-sm">
+              <li class="flex items-center gap-gutter-sm font-body text-body-md text-on-surface-muted">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">sync_alt</span>
+                <span data-design-text-token="body-md">Live LMS/ERP integration</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm font-body text-body-md text-on-surface-muted">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">notifications_active</span>
+                <span data-design-text-token="body-md">Automated parent alerts</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm font-body text-body-md text-on-surface-muted">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">translate</span>
+                <span data-design-text-token="body-md">Multi-language dashboards</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm font-body text-body-md text-on-surface-muted">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">hub</span>
+                <span data-design-text-token="body-md">GraphSAGE peer network</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../api.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var api = window.EdupathAPI;
+      api.wireGlobalSearchBar("#global-search");
+
+      var statusEl = document.getElementById("loop-status");
+      var studentInput = document.getElementById("outcome-student");
+
+      function syncNavHash() {
+        var isFeedback = window.location.hash === "#feedback-loop";
+        var modelNav = document.getElementById("nav-model-data");
+        var fbNav = document.getElementById("nav-feedback-loop");
+        if (isFeedback) {
+          modelNav.className = "py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change";
+          modelNav.removeAttribute("aria-current");
+          fbNav.className = "py-5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap";
+          fbNav.setAttribute("aria-current", "page");
+        } else {
+          fbNav.className = "py-5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change";
+          fbNav.removeAttribute("aria-current");
+          modelNav.className = "py-5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap";
+          modelNav.setAttribute("aria-current", "page");
+        }
+      }
+      window.addEventListener("hashchange", syncNavHash);
+      syncNavHash();
+
+      function renderOverview(data) {
+        // Global Top 8 SHAP
+        document.getElementById("global-shap-subtitle").textContent =
+          "Mean |SHAP value| across unseen test set (n = " + data.model_metrics.test_size + ").";
+        var top8 = data.global_shap_top8 || [];
+        var maxShap = top8.reduce(function (mx, item) {
+          return Math.max(mx, Number(item.mean_abs_shap));
+        }, 0.001);
+
+        document.getElementById("global-shap-list").innerHTML = top8.map(function (item) {
+          var val = Number(item.mean_abs_shap);
+          var pctWidth = Math.max(4, Math.round((val / maxShap) * 100));
+          return (
+            '<div class="grid grid-cols-12 items-center gap-gutter-sm">' +
+              '<span class="col-span-5 font-mono text-mono-sm text-on-surface truncate" title="' + api.escapeHtml(item.label) + '">' + api.escapeHtml(item.label) + '</span>' +
+              '<div class="col-span-5 bg-surface-secondary rounded-sm h-4 overflow-hidden">' +
+                '<div class="bg-primary h-full rounded-sm transition-all duration-chart-update" style="width: ' + pctWidth + '%;"></div>' +
+              '</div>' +
+              '<span class="col-span-2 text-right font-mono text-mono-sm text-on-surface tabular-nums">' + val.toFixed(3) + '</span>' +
+            '</div>'
+          );
+        }).join("");
+
+        // Data minimization
+        var dm = data.data_minimization;
+        document.getElementById("dm-kept-count").textContent = dm.kept_total;
+        document.getElementById("dm-kept-desc").textContent =
+          "Kept Actionable Features (" + dm.kept_raw_features + " raw + " + dm.engineered_features + " engineered)";
+        document.getElementById("dm-removed-count").textContent = dm.removed_count;
+        document.getElementById("dm-removed-list").textContent = (dm.removed_columns || []).join(", ");
+        document.getElementById("dm-engineered-title").textContent =
+          dm.engineered_features + " Engineered Retention Signals";
+        document.getElementById("dm-engineered-list").innerHTML = (dm.engineered_feature_names || []).map(function (name) {
+          return (
+            '<li class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-secondary border border-outline font-mono text-mono-sm text-on-surface">' +
+              api.escapeHtml(name) +
+            '</li>'
+          );
+        }).join("");
+
+        // Feedback summary
+        var fb = data.feedback_summary;
+        document.getElementById("fb-outcomes-count").textContent = fb.outcomes_count;
+        document.getElementById("fb-split-count").textContent = fb.retained_count + " / " + fb.dropped_out_count;
+        document.getElementById("fb-interventions-count").textContent = fb.interventions_count;
+
+        var outcomesList = document.getElementById("recent-outcomes-list");
+        if (!fb.recent_outcomes || fb.recent_outcomes.length === 0) {
+          outcomesList.innerHTML = '<li class="text-on-surface-muted">No outcomes recorded yet.</li>';
+        } else {
+          outcomesList.innerHTML = fb.recent_outcomes.slice(0, 5).map(function (o) {
+            var cls = o.outcome === "Retained" ? "text-risk-low" : "text-risk-high";
+            return (
+              '<li class="flex items-center justify-between gap-2">' +
+                '<span class="font-mono text-mono-sm text-on-surface">' + api.escapeHtml(o.student_id) + '</span>' +
+                '<span class="font-label text-label-md ' + cls + '">' + api.escapeHtml(o.outcome) + '</span>' +
+                '<span class="text-label-sm text-on-surface-muted tabular-nums">' + api.escapeHtml(api.formatTimestamp(o.recorded_at)) + '</span>' +
+              '</li>'
+            );
+          }).join("");
+        }
+
+        var runsList = document.getElementById("recent-runs-list");
+        runsList.innerHTML = (fb.recent_runs || []).slice(0, 5).map(function (r) {
+          return (
+            '<li class="flex items-center justify-between gap-2">' +
+              '<span class="font-label text-label-md text-on-surface truncate">' + api.escapeHtml(r.model_name) + '</span>' +
+              '<span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0">' + Number(r.records_used).toLocaleString() + ' recs</span>' +
+            '</li>'
+          );
+        }).join("");
+      }
+
+      function renderImpactTracker(impact) {
+        var flagged = Number(impact.total_flagged || 0);
+        var approved = Number(impact.interventions_approved || 0);
+        var retained = Number(impact.outcomes_retained || 0);
+        var denom = Math.max(flagged, approved, retained, 1);
+
+        document.getElementById("impact-retention-badge").textContent =
+          Number(impact.retention_rate_pct || 0).toFixed(1) + "% Retained";
+        document.getElementById("impact-flagged-val").textContent = flagged.toLocaleString();
+        document.getElementById("impact-approved-val").textContent = approved.toLocaleString();
+        document.getElementById("impact-retained-val").textContent = retained.toLocaleString();
+
+        document.getElementById("impact-flagged-bar").style.width =
+          (flagged > 0 ? Math.max(4, Math.round((flagged / denom) * 100)) : 0) + "%";
+        document.getElementById("impact-approved-bar").style.width =
+          (approved > 0 ? Math.max(4, Math.round((approved / denom) * 100)) : 0) + "%";
+        document.getElementById("impact-retained-bar").style.width =
+          (retained > 0 ? Math.max(4, Math.round((retained / denom) * 100)) : 0) + "%";
+
+        document.getElementById("impact-followups-text").textContent =
+          "Follow-ups flagged: " + Number(impact.followups_flagged || 0).toLocaleString();
+        document.getElementById("impact-dropped-text").textContent =
+          "Dropped out: " + Number(impact.outcomes_dropped || 0).toLocaleString();
+      }
+
+      function refreshOverview() {
+        return Promise.all([api.getOverview(), api.getImpact()]).then(function (results) {
+          api.hideErrorBanner("model-error");
+          renderOverview(results[0]);
+          renderImpactTracker(results[1]);
+        });
+      }
+
+      refreshOverview().catch(function (err) {
+        api.showErrorBanner("model-error", err.message);
+      });
+
+      // Default student ID input to real highest-risk student
+      if (!studentInput.value.trim()) {
+        api.getStudents({ limit: 1 }).then(function (res) {
+          if (res.students && res.students.length > 0 && !studentInput.value.trim()) {
+            studentInput.value = res.students[0].student_id;
+          }
+        }).catch(function () {});
+      }
+
+      document.getElementById("outcome-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var sid = studentInput.value.trim().toUpperCase();
+        var outcome = document.getElementById("outcome-status").value;
+        if (!sid) {
+          api.showErrorBanner("model-error", "Please enter a valid Student ID (e.g. EDU-2300).");
+          return;
+        }
+        var btn = document.getElementById("outcome-submit-btn");
+        btn.disabled = true;
+
+        api.recordOutcome({ student_id: sid, outcome: outcome }).then(function (saved) {
+          api.hideErrorBanner("model-error");
+          statusEl.textContent =
+            "Saved outcome for " + saved.student_id + ": " + saved.outcome +
+            " (total logged: " + saved.total_outcomes + ").";
+          statusEl.className = "font-label text-label-md text-risk-low";
+          statusEl.hidden = false;
+          return refreshOverview();
+        }).catch(function (err) {
+          api.showErrorBanner("model-error", err.message);
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+
+      document.getElementById("retrain-btn").addEventListener("click", function () {
+        var btn = document.getElementById("retrain-btn");
+        btn.disabled = true;
+        api.runRetrain().then(function (res) {
+          api.hideErrorBanner("model-error");
+          statusEl.textContent = res.summary;
+          statusEl.className = "font-label text-label-md " + (res.drift_detected ? "text-risk-high" : "text-risk-low");
+          statusEl.hidden = false;
+          return refreshOverview();
+        }).catch(function (err) {
+          api.showErrorBanner("model-error", err.message);
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
