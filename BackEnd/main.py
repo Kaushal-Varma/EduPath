@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import html
 import math
+import os
+import smtplib
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -13,6 +17,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import shap
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -30,6 +35,8 @@ BACKEND_DIR = Path(__file__).resolve().parent
 DB_PATH = BACKEND_DIR / "edupath.db"
 MODEL_PATH = BACKEND_DIR / "edupath_final_model.pkl"
 
+load_dotenv(BACKEND_DIR / ".env")
+
 
 def get_db_connection() -> sqlite3.Connection:
     """Open a SQLite connection configured with row factory and foreign keys."""
@@ -37,6 +44,26 @@ def get_db_connection() -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
+
+
+def ensure_email_column_and_seeds() -> None:
+    """Ensure students.email exists and test student emails are populated."""
+    conn = get_db_connection()
+    try:
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(students);").fetchall()}
+        if "email" not in cols:
+            conn.execute("ALTER TABLE students ADD COLUMN email TEXT DEFAULT NULL;")
+        for sid, email in (
+            ("EDU-0001", "mskvarma5@gmail.com"),
+            ("EDU-0002", "chakradharbtk@gmail.com"),
+        ):
+            conn.execute(
+                "UPDATE students SET email = ? WHERE student_id = ? AND (email IS NULL OR email = '');",
+                (email, sid),
+            )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 @asynccontextmanager
@@ -47,6 +74,7 @@ async def lifespan(application: FastAPI):
     if not MODEL_PATH.exists():
         raise RuntimeError(f"Model artifact not found at {MODEL_PATH}. Run train_edupath.py first.")
 
+    ensure_email_column_and_seeds()
     bundle = joblib.load(MODEL_PATH)
     application.state.model_bundle = bundle
     application.state.model = bundle["model"]
@@ -100,6 +128,12 @@ class OutcomeCreate(BaseModel):
     outcome: Literal["Retained", "Dropped Out"]
 
 
+class AlertTriggerRequest(BaseModel):
+    student_id: str = Field(..., min_length=1)
+    recipient_email: Optional[str] = Field(default=None)
+    channel: str = Field(default="Email")
+
+
 # ---------------------------------------------------------------------------
 # Helper Functions
 # ---------------------------------------------------------------------------
@@ -148,6 +182,10 @@ def serialize_student_summary(row: sqlite3.Row) -> dict:
     data["pass_rate_sem1_pct"] = round(float(data["pass_rate_sem1"]) * 100.0, 1)
     data["eval_skip_rate_pct"] = round(float(data["eval_skip_rate"]) * 100.0, 1)
     data["evaluation_rate_pct"] = round(float(data["evaluation_rate"]) * 100.0, 1)
+    if "intervention_count" in data:
+        data["intervention_status"] = (
+            "Reviewed" if int(data["intervention_count"] or 0) > 0 else "Pending Action"
+        )
     return data
 
 
@@ -622,6 +660,289 @@ def list_students(
         },
         "courses": [dict(r) for r in course_list_rows],
         "students": [serialize_student_summary(r) for r in rows],
+    }
+
+
+@app.get("/api/students/high-risk")
+def get_high_risk_students():
+    """Return all >70% risk students joined with interventions status, sorted highest risk first."""
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            """
+            SELECT
+                s.*,
+                COUNT(i.id) AS intervention_count
+            FROM students s
+            LEFT JOIN interventions i ON i.student_id = s.student_id
+            WHERE s.risk_probability_pct > 70
+            GROUP BY s.student_id
+            ORDER BY s.risk_probability_pct DESC, s.student_id ASC;
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    students = []
+    reviewed_count = 0
+    for row in rows:
+        item = serialize_student_summary(row)
+        is_reviewed = int(item.get("intervention_count", 0)) > 0
+        item["intervention_status"] = "Reviewed" if is_reviewed else "Pending Action"
+        if is_reviewed:
+            reviewed_count += 1
+        students.append(item)
+
+    total_high_risk = len(students)
+    pending_count = total_high_risk - reviewed_count
+    return {
+        "total_high_risk": total_high_risk,
+        "pending_count": pending_count,
+        "reviewed_count": reviewed_count,
+        "students": students,
+    }
+
+
+def get_smtp_credentials() -> tuple[str, str]:
+    """Load and validate Gmail SMTP credentials from /BackEnd/.env."""
+    load_dotenv(BACKEND_DIR / ".env", override=True)
+    smtp_email = (os.getenv("SMTP_EMAIL") or "").strip()
+    smtp_password = (os.getenv("SMTP_APP_PASSWORD") or "").replace(" ", "").strip()
+    if not smtp_email or not smtp_password:
+        raise HTTPException(
+            status_code=500,
+            detail="SMTP_EMAIL or SMTP_APP_PASSWORD is missing in /BackEnd/.env.",
+        )
+    return smtp_email, smtp_password
+
+
+def send_alert_email(
+    to_email: str,
+    student_id: str,
+    course: str,
+    risk_pct: float,
+    top_driver: str,
+    channel: str = "Email",
+    failed_units: int = 0,
+    tuition_ok: bool = True,
+) -> str:
+    """Send an HTML + plain-text early-warning alert email via Gmail SMTP SSL (port 465)."""
+    smtp_email, smtp_password = get_smtp_credentials()
+
+    steps = ["Schedule a supportive 1-on-1 academic advisor check-in this week"]
+    if failed_units > 0:
+        steps.append(
+            f"Join peer-led {html.escape(course)} tutoring to address {failed_units} Sem-1 unit(s)"
+        )
+    if not tuition_ok:
+        steps.append("Connect with the Bursar / Financial Aid office for installment or bursary options")
+
+    recommended_html = "".join(f"<li>{s}</li>" for s in steps)
+    subject = f"[EduPath Alert] Priority Academic Check-In: {student_id} ({risk_pct:.1f}% Risk)"
+
+    plain_text = (
+        f"EduPath Early-Warning Academic Check-In ({channel})\n\n"
+        f"Student ID: {student_id}\n"
+        f"Program: {course}\n"
+        f"Predicted Dropout Risk: {risk_pct:.1f}%\n"
+        f"Top SHAP Learning Gap: {top_driver}\n\n"
+        "Recommended Next Steps:\n"
+        + "\n".join(f"- {s}" for s in steps)
+    )
+
+    email_html = f"""
+    <div style="font-family: 'Source Sans 3', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1F1F1F; border: 1px solid #E1E4E8; border-radius: 8px; overflow: hidden;">
+      <div style="background: #0056D2; color: #FFFFFF; padding: 20px 24px;">
+        <h2 style="margin: 0; font-size: 20px;">EduPath Early-Warning Academic Check-In</h2>
+        <p style="margin: 6px 0 0; font-size: 13px; opacity: 0.9;">Proactive Semester-1 Student Support Notice ({html.escape(channel)})</p>
+      </div>
+      <div style="padding: 24px;">
+        <p style="margin-top: 0;">Hello,</p>
+        <p>Our early-warning analytics system identified <strong>{html.escape(student_id)}</strong> in <strong>{html.escape(course)}</strong> for a supportive academic check-in.</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 16px 0; background: #F5F7F8; border-radius: 6px;">
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600; border-bottom: 1px solid #E1E4E8;">Student ID</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #E1E4E8;">{html.escape(student_id)}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600; border-bottom: 1px solid #E1E4E8;">Program</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #E1E4E8;">{html.escape(course)}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600; border-bottom: 1px solid #E1E4E8;">Predicted Dropout Risk</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #E1E4E8; color: #D93025; font-weight: 700;">{risk_pct:.1f}%</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600;">Top SHAP Learning Gap</td>
+            <td style="padding: 10px 14px;">{html.escape(top_driver)}</td>
+          </tr>
+        </table>
+        <p style="font-weight: 600; margin-bottom: 8px;">Recommended Next Steps:</p>
+        <ul style="margin-top: 0; padding-left: 20px; line-height: 1.6;">
+          {recommended_html}
+        </ul>
+        <p style="font-size: 12px; color: #636363; margin-top: 20px; margin-bottom: 0;">Sent by EduPath Early-Warning System · Gmail SMTP advising alert.</p>
+      </div>
+    </div>
+    """
+
+    msg = EmailMessage()
+    msg["From"] = f"EduPath Alerts <{smtp_email}>"
+    msg["To"] = to_email
+    msg["Subject"] = subject
+    msg.set_content(plain_text)
+    msg.add_alternative(email_html, subtype="html")
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as server:
+            server.login(smtp_email, smtp_password)
+            server.send_message(msg)
+    except (smtplib.SMTPException, OSError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Gmail SMTP error while sending email to {to_email}: {exc}",
+        ) from exc
+
+    return smtp_email
+
+
+@app.post("/api/alerts/trigger", status_code=201)
+def trigger_high_risk_alert(payload: AlertTriggerRequest):
+    """Send a real advisor alert email via Gmail SMTP and log it in SQLite interventions."""
+    sid = payload.student_id.strip().upper()
+    channel = (payload.channel or "Email").strip() or "Email"
+
+    conn = get_db_connection()
+    try:
+        row = conn.execute("SELECT * FROM students WHERE student_id = ?;", (sid,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"Student {sid} not found")
+
+        student = dict(row)
+        target_email = (payload.recipient_email or "").strip() or (student.get("email") or "").strip()
+        if not target_email or "@" not in target_email:
+            raise HTTPException(
+                status_code=400,
+                detail=f"No valid recipient email provided or stored in edupath.db for {sid}.",
+            )
+
+        risk_pct = float(student["risk_probability_pct"])
+        course_name = str(student["course_name"])
+        top_driver = str(student["top_shap_driver"])
+        tuition_ok = int(student.get("tuition_fees_up_to_date", 1)) == 1
+        failed_units = int(student.get("failed_units_sem1", 0))
+
+        sender_email = send_alert_email(
+            to_email=target_email,
+            student_id=sid,
+            course=course_name,
+            risk_pct=risk_pct,
+            top_driver=top_driver,
+            channel=channel,
+            failed_units=failed_units,
+            tuition_ok=tuition_ok,
+        )
+
+        created_at = datetime.now(timezone.utc).isoformat()
+        teacher_note = f"Email sent to {target_email} via {channel} (Gmail SMTP: {sender_email})"
+        cur = conn.execute(
+            """
+            INSERT INTO interventions (student_id, teacher_name, action, teacher_note, created_at)
+            VALUES (?, ?, ?, ?, ?);
+            """,
+            (sid, "Edupath Alert System", "Email Alert Sent", teacher_note, created_at),
+        )
+        conn.commit()
+        saved = dict(conn.execute("SELECT * FROM interventions WHERE id = ?;", (cur.lastrowid,)).fetchone())
+    finally:
+        conn.close()
+
+    return {**saved, "recipient_email": target_email, "smtp_sender": sender_email}
+
+
+@app.post("/api/alerts/trigger-bulk-high-risk", status_code=201)
+def trigger_bulk_high_risk_alerts():
+    """Send real Gmail SMTP alert emails to all >70% risk students with a linked email in edupath.db."""
+    # Validate SMTP configuration upfront before querying/looping
+    get_smtp_credentials()
+
+    conn = get_db_connection()
+    try:
+        total_high_risk = int(
+            conn.execute("SELECT COUNT(*) FROM students WHERE risk_probability_pct > 70;").fetchone()[0]
+        )
+        linked_rows = conn.execute(
+            """
+            SELECT * FROM students
+            WHERE risk_probability_pct > 70
+              AND email IS NOT NULL
+              AND TRIM(email) != ''
+            ORDER BY risk_probability_pct DESC, student_id ASC;
+            """
+        ).fetchall()
+
+        emails_found = len(linked_rows)
+        skipped_no_email = max(0, total_high_risk - emails_found)
+        results = []
+        sent_count = 0
+
+        for row in linked_rows:
+            student = dict(row)
+            sid = str(student["student_id"])
+            target_email = str(student["email"]).strip()
+            risk_pct = float(student["risk_probability_pct"])
+            course_name = str(student["course_name"])
+            top_driver = str(student["top_shap_driver"])
+            tuition_ok = int(student.get("tuition_fees_up_to_date", 1)) == 1
+            failed_units = int(student.get("failed_units_sem1", 0))
+
+            sender_email = send_alert_email(
+                to_email=target_email,
+                student_id=sid,
+                course=course_name,
+                risk_pct=risk_pct,
+                top_driver=top_driver,
+                channel="Auto High-Risk (>70%)",
+                failed_units=failed_units,
+                tuition_ok=tuition_ok,
+            )
+
+            created_at = datetime.now(timezone.utc).isoformat()
+            teacher_note = f"Auto high-risk (>70%) email sent to {target_email} via Gmail SMTP ({sender_email})"
+            cur = conn.execute(
+                """
+                INSERT INTO interventions (student_id, teacher_name, action, teacher_note, created_at)
+                VALUES (?, ?, ?, ?, ?);
+                """,
+                (
+                    sid,
+                    "Edupath Alert System",
+                    "Auto High-Risk (>70%) Email Sent",
+                    teacher_note,
+                    created_at,
+                ),
+            )
+            sent_count += 1
+            results.append(
+                {
+                    "student_id": sid,
+                    "email": target_email,
+                    "risk_probability_pct": risk_pct,
+                    "intervention_id": cur.lastrowid,
+                    "status": "sent",
+                }
+            )
+
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {
+        "total_high_risk": total_high_risk,
+        "emails_found": emails_found,
+        "sent_count": sent_count,
+        "skipped_no_email": skipped_no_email,
+        "results": results,
     }
 
 

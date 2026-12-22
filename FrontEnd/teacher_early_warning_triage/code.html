@@ -126,6 +126,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
       <div id="triage-error" hidden class="p-gutter-md rounded border border-risk-high bg-risk-high-container text-on-risk-high-container font-label text-label-md"></div>
 
+      <!-- High-Risk Priority Alert Banner -->
+      <section id="high-risk-banner" class="bg-risk-high-container border border-risk-high/30 rounded p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-start sm:items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-risk-high text-[22px] shrink-0" aria-hidden="true">notification_important</span>
+            <div>
+              <p class="font-label text-label-lg text-on-risk-high-container">High-Risk Priority Alert (&gt;70%)</p>
+              <p id="high-risk-banner-text" class="font-body text-body-md text-on-risk-high-container/90 tabular-nums">Loading high-risk pending count...</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <button id="bulk-alert-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change disabled:opacity-50">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">mail</span>
+              <span>Send Auto-Alerts (&gt;70%)</span>
+            </button>
+            <button id="show-only-high-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-risk-high text-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+              Show Only &gt;70% Risk
+            </button>
+            <button id="clear-high-filter-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm border border-risk-high/40 bg-surface text-on-risk-high-container font-label text-label-md hover:bg-surface-hover transition-colors duration-state-change">
+              Clear Filter
+            </button>
+          </div>
+        </div>
+        <p id="bulk-alert-toast" hidden class="font-label text-label-md text-on-risk-low-container bg-risk-low-container px-gutter-md py-gutter-xs rounded-sm"></p>
+      </section>
+
       <!-- Page Title Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
         <div>
@@ -257,6 +283,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </th>
                   <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface-muted uppercase tracking-wider whitespace-nowrap">
                     <span>Top SHAP Driver</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface-muted uppercase tracking-wider whitespace-nowrap">
+                    <span>Status</span>
                   </th>
                   <th scope="col" class="px-gutter-md py-gutter-md text-right font-label text-label-md text-on-surface-muted uppercase tracking-wider whitespace-nowrap">
                     <span>Action</span>
@@ -458,6 +487,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">' + Number(s.evaluation_rate_pct).toFixed(1) + '%</td>' +
               '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">' + Number(s.eval_skip_rate_pct).toFixed(1) + '%</td>' +
               '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap">' + api.escapeHtml(s.top_shap_driver) + '</td>' +
+              '<td class="px-gutter-md py-gutter-md whitespace-nowrap">' +
+                '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm whitespace-nowrap ' +
+                  (s.intervention_status === "Reviewed"
+                    ? "bg-risk-low-container text-on-risk-low-container"
+                    : "bg-risk-medium-container text-on-risk-medium-container") + '">' +
+                  api.escapeHtml(s.intervention_status || "Pending Action") +
+                '</span>' +
+              '</td>' +
               '<td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">' +
                 '<a href="' + reviewUrl + '" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm border border-primary bg-surface text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-state-change">Review Student</a>' +
               '</td>' +
@@ -562,6 +599,58 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         fetchAndRender();
       });
 
+      function refreshHighRiskBanner() {
+        api.getHighRiskStudents().then(function (hr) {
+          var textEl = document.getElementById("high-risk-banner-text");
+          if (textEl) {
+            textEl.textContent =
+              Number(hr.pending_count || 0).toLocaleString() + " of " +
+              Number(hr.total_high_risk || 0).toLocaleString() +
+              " high-risk students (>70%) still need advisor review";
+          }
+        }).catch(function () {});
+      }
+
+      document.getElementById("show-only-high-btn").addEventListener("click", function () {
+        document.querySelectorAll(".filter-risk").forEach(function (cb) {
+          cb.checked = cb.value === "High";
+        });
+        currentPage = 1;
+        fetchAndRender();
+      });
+
+      document.getElementById("clear-high-filter-btn").addEventListener("click", function () {
+        document.querySelectorAll(".filter-risk").forEach(function (cb) {
+          cb.checked = true;
+        });
+        currentPage = 1;
+        fetchAndRender();
+      });
+
+      document.getElementById("bulk-alert-btn").addEventListener("click", function () {
+        var btn = document.getElementById("bulk-alert-btn");
+        var toast = document.getElementById("bulk-alert-toast");
+        api.hideErrorBanner("triage-error");
+        toast.hidden = true;
+        btn.disabled = true;
+
+        api.triggerBulkHighRiskAlerts().then(function (res) {
+          var ids = (res.results || []).map(function (r) { return r.student_id; }).join(", ");
+          var msg = "Sent " + res.sent_count + " real alert email" + (res.sent_count === 1 ? "" : "s") +
+            (ids ? " (" + ids + ")" : "") + ". " +
+            res.skipped_no_email + " remaining >70% students have no linked email in demo DB.";
+          toast.textContent = msg;
+          toast.hidden = false;
+          refreshHighRiskBanner();
+          fetchAndRender();
+        }).catch(function (err) {
+          api.showErrorBanner("triage-error", err.message);
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+
+      refreshHighRiskBanner();
       fetchAndRender();
     })();
   </script>

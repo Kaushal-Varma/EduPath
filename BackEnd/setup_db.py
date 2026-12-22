@@ -33,7 +33,8 @@ def build_students_table_sql() -> str:
         "    risk_probability_pct REAL NOT NULL,\n"
         "    risk_level TEXT NOT NULL,\n"
         "    top_shap_driver TEXT NOT NULL,\n"
-        "    top_shap_value REAL NOT NULL\n"
+        "    top_shap_value REAL NOT NULL,\n"
+        "    email TEXT DEFAULT NULL\n"
         ");"
     )
 
@@ -82,7 +83,7 @@ def setup_database() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 student_id TEXT NOT NULL,
                 teacher_name TEXT NOT NULL,
-                action TEXT NOT NULL CHECK(action IN ('Approved', 'Follow-Up')),
+                action TEXT NOT NULL CHECK(action IN ('Approved', 'Follow-Up', 'Alert Sent', 'Email Alert Sent', 'Auto High-Risk (>70%) Email Sent')),
                 teacher_note TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL,
                 FOREIGN KEY(student_id) REFERENCES students(student_id)
@@ -136,9 +137,15 @@ def setup_database() -> None:
             "risk_level",
             "top_shap_driver",
             "top_shap_value",
+            "email",
         ]
         placeholders = ", ".join(["?"] * len(insert_cols))
         insert_sql = f"INSERT INTO students ({', '.join(insert_cols)}) VALUES ({placeholders});"
+
+        test_emails = {
+            "EDU-0001": "mskvarma5@gmail.com",
+            "EDU-0002": "chakradharbtk@gmail.com",
+        }
 
         rows = []
         for idx, row in df.iterrows():
@@ -160,6 +167,7 @@ def setup_database() -> None:
                     level,
                     str(row["top_shap_driver"]),
                     float(row["top_shap_value"]),
+                    test_emails.get(sid),
                 )
             )
         cur.executemany(insert_sql, rows)

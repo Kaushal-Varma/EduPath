@@ -161,8 +161,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </article>
 
-        <!-- KPI 2 -->
-        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline rounded p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <!-- KPI 2 (Clickable -> Triage ?risk_level=High) -->
+        <a href="../teacher_early_warning_triage/code.html?risk_level=High" data-component-id="card-outlined" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline rounded p-gutter-lg flex flex-col justify-between gap-gutter-sm cursor-pointer hover:shadow-md hover:border-risk-high transition-all duration-state-change">
           <header class="flex items-center justify-between gap-gutter-sm">
             <h2 class="font-label text-label-lg text-on-surface-muted" data-design-text-token="label-lg">High-Risk Flagged</h2>
             <span class="material-symbols-outlined text-risk-high text-[20px]" aria-hidden="true">warning</span>
@@ -172,9 +172,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p id="kpi-high-risk-count" class="font-display text-display-lg text-risk-high tabular-nums" data-design-text-token="display-lg">--</p>
               <span id="kpi-high-risk-pct" class="px-gutter-sm py-gutter-xs rounded-full bg-risk-high-container text-on-risk-high-container font-label text-label-md tabular-nums" data-design-text-token="label-md">--%</span>
             </div>
-            <p id="kpi-high-risk-desc" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Priority advisor outreach queue</p>
+            <div class="flex items-center justify-between gap-gutter-xs mt-1">
+              <p id="kpi-high-risk-desc" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Priority advisor outreach queue</p>
+              <span id="kpi-high-risk-pending" class="px-gutter-sm py-0.5 rounded-full bg-risk-medium-container text-on-risk-medium-container font-label text-label-sm tabular-nums whitespace-nowrap">-- Pending</span>
+            </div>
           </div>
-        </article>
+        </a>
 
         <!-- KPI 3 -->
         <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline rounded p-gutter-lg flex flex-col justify-between gap-gutter-sm">
@@ -541,6 +544,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }).catch(function (err) {
         api.showErrorBanner("overview-error", err.message);
       });
+
+      api.getHighRiskStudents().then(function (hr) {
+        var badge = document.getElementById("kpi-high-risk-pending");
+        if (badge) {
+          badge.textContent = Number(hr.pending_count || 0).toLocaleString() + " Pending Action";
+        }
+      }).catch(function () {});
     })();
   </script>
 

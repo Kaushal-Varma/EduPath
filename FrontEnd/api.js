@@ -163,6 +163,21 @@
     getStudents: function (params) {
       return request("/students" + buildQueryString(params));
     },
+    getHighRiskStudents: function () {
+      return request("/students/high-risk");
+    },
+    triggerAlert: function (payload) {
+      return request("/alerts/trigger", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+    triggerBulkHighRiskAlerts: function () {
+      return request("/alerts/trigger-bulk-high-risk", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+    },
     getStudentDetail: function (studentId) {
       return request("/students/" + encodeURIComponent(studentId));
     },

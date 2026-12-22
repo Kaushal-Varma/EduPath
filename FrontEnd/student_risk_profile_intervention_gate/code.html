@@ -170,10 +170,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </div>
               <span class="font-label text-label-md text-on-surface-muted mt-gutter-xs" data-design-text-token="label-md">Predicted Dropout Probability (0–100%)</span>
+              <span id="priority-intervention-badge" hidden class="mt-gutter-sm inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-risk-high text-on-primary font-label text-label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">priority_high</span>
+                <span>PRIORITY INTERVENTION (&gt;70% RISK)</span>
+              </span>
+            </div>
+
+            <!-- Send Alert Email Action (Resend API + SQLite) -->
+            <div id="alert-action-box" class="flex flex-col gap-gutter-xs p-gutter-sm rounded bg-surface-secondary border border-outline">
+              <label for="alert-recipient-email" class="font-label text-label-md text-on-surface">Recipient Email</label>
+              <input id="alert-recipient-email" type="email" placeholder="Enter recipient email..." class="w-full rounded-sm border border-outline-strong bg-surface px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+              <select id="alert-channel-select" aria-label="Alert channel" class="w-full rounded-sm border border-outline-strong bg-surface px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option value="Email">Email</option>
+                <option value="Counselor Escalation">Counselor Escalation</option>
+              </select>
+              <button id="queue-alert-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change disabled:opacity-50">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">mail</span>
+                <span>Send Alert Email</span>
+              </button>
+              <p id="alert-toast" hidden class="font-label text-label-sm text-risk-low text-center"></p>
             </div>
 
             <!-- Key Attributes -->
             <dl class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Email</dt>
+                <dd id="attr-email" class="font-mono text-mono-sm text-on-surface text-right truncate max-w-[180px]" title="">--</dd>
+              </div>
               <div class="flex items-center justify-between gap-gutter-sm">
                 <dt class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Course</dt>
                 <dd id="attr-course" class="font-label text-label-lg text-on-surface text-right" data-design-text-token="label-lg">--</dd>
@@ -496,7 +519,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         (interventions || []).forEach(function (item) {
           var badgeCls = item.action === "Approved"
             ? "bg-risk-low-container text-on-risk-low-container"
-            : "bg-risk-medium-container text-on-risk-medium-container";
+            : (item.action === "Email Alert Sent" || item.action === "Auto High-Risk (>70%) Email Sent")
+              ? "bg-primary-container text-on-primary-container"
+              : item.action === "Alert Sent"
+                ? "bg-risk-high-container text-on-risk-high-container"
+                : "bg-risk-medium-container text-on-risk-medium-container";
           entries.push({
             ts: item.created_at,
             html:
@@ -564,6 +591,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var arc = document.getElementById("gauge-arc");
         arc.setAttribute("stroke-dasharray", arcLen.toFixed(1) + " 219.91");
         arc.setAttribute("stroke", api.getRiskStrokeColor(s.risk_level));
+
+        var priorityBadge = document.getElementById("priority-intervention-badge");
+        var isPriority = pct > 70.0;
+        if (priorityBadge) priorityBadge.hidden = !isPriority;
+
+        var emailEl = document.getElementById("attr-email");
+        var emailInput = document.getElementById("alert-recipient-email");
+        var studentEmail = s.email ? String(s.email).trim() : "";
+        if (emailEl) {
+          emailEl.textContent = studentEmail || "Not linked";
+          emailEl.title = studentEmail || "Not linked";
+          emailEl.className = studentEmail
+            ? "font-mono text-mono-sm text-primary text-right truncate max-w-[180px]"
+            : "font-body text-body-md text-on-surface-muted text-right";
+        }
+        if (emailInput) {
+          emailInput.value = studentEmail;
+        }
 
         var pctEl = document.getElementById("gauge-pct");
         pctEl.textContent = pct.toFixed(1) + "%";
@@ -639,6 +684,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           followupBtn.disabled = false;
         });
       }
+
+      document.getElementById("queue-alert-btn").addEventListener("click", function () {
+        if (!activeStudentId) return;
+        var btn = document.getElementById("queue-alert-btn");
+        var toast = document.getElementById("alert-toast");
+        var channel = document.getElementById("alert-channel-select").value;
+        var recipientEmail = document.getElementById("alert-recipient-email").value.trim();
+
+        api.hideErrorBanner("profile-error");
+        toast.hidden = true;
+        btn.disabled = true;
+
+        api.triggerAlert({
+          student_id: activeStudentId,
+          recipient_email: recipientEmail || null,
+          channel: channel
+        }).then(function (saved) {
+          var sentTo = saved.recipient_email || recipientEmail || "student email";
+          toast.textContent = "Real email sent to " + sentTo + " & logged in edupath.db";
+          toast.hidden = false;
+          return api.getStudentDetail(activeStudentId);
+        }).then(function (freshData) {
+          renderProfile(freshData);
+        }).catch(function (err) {
+          api.showErrorBanner("profile-error", err.message);
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
 
       document.getElementById("approve-btn").addEventListener("click", function () {
         submitAction("Approved");
