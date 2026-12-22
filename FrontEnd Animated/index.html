@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDUPATH — Predict. Understand. Intervene.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="obsidian-desk">
+    <div class="hardcover-frame">
+      <div class="hardcover-inner-rule">
+        <span class="corner-accent tl" aria-hidden="true"></span>
+        <span class="corner-accent tr" aria-hidden="true"></span>
+        <span class="corner-accent bl" aria-hidden="true"></span>
+        <span class="corner-accent br" aria-hidden="true"></span>
+
+        <!-- Top Hardcover Header -->
+        <header class="book-header">
+          <a href="#overview" id="brand-home-link" class="brand-lockup" aria-label="EduPath Home">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/>
+                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5Z"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-title">EDUPATH</span>
+              <span class="brand-tagline">PREDICT. UNDERSTAND. INTERVENE.</span>
+            </div>
+          </a>
+
+          <div class="header-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="global-search-input" type="search" aria-label="Search student ID, course, or SHAP driver" placeholder="Search student ID, course, or SHAP driver...">
+          </div>
+
+          <nav class="book-nav" aria-label="Primary Ledger Navigation">
+            <button type="button" class="nav-tab" data-tab="overview" aria-selected="true">Overview</button>
+            <button type="button" class="nav-tab" data-tab="triage" aria-selected="false">Student Triage</button>
+            <button type="button" class="nav-tab" data-tab="profile" aria-selected="false">Student Profile</button>
+            <button type="button" class="nav-tab" data-tab="simulator" aria-selected="false">Simulator</button>
+            <button type="button" class="nav-tab" data-tab="model" aria-selected="false">Model &amp; Data</button>
+            <button type="button" class="nav-tab" data-tab="feedback" aria-selected="false">Feedback Loop</button>
+          </nav>
+        </header>
+
+        <!-- 3D Open-Book Spread -->
+        <main class="book-stage">
+          <div id="global-error-banner" class="error-msg" style="margin-bottom: 12px;" hidden></div>
+          <div class="book-binding">
+            <div id="book-spread" class="book-spread book-opening">
+              <div class="parchment-grain" aria-hidden="true"></div>
+              <div class="spine-gutter" aria-hidden="true"></div>
+              <div id="spine-sheen" class="spine-sheen" aria-hidden="true"></div>
+
+              <section id="left-page" class="book-page book-page-left" aria-live="polite"></section>
+              <section id="right-page" class="book-page book-page-right" aria-live="polite"></section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
